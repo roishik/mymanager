@@ -1,0 +1,42 @@
+{
+  "name": "mymanager",
+  "version": "0.1.0",
+  "description": "An AI project manager that lives in Claude Code. Knows your curated projects, tracks goals + KPIs + milestones, re-plans on every status update, and doesn't rest until goals are achieved.",
+  "author": "Roi Shikler",
+  "license": "MIT",
+  "homepage": "https://github.com/roishik/mymanager",
+  "commands": [
+    { "name": "status", "file": "commands/status.md" },
+    { "name": "replan", "file": "commands/replan.md" },
+    { "name": "brief", "file": "commands/brief.md" },
+    { "name": "dashboard", "file": "commands/dashboard.md" },
+    { "name": "add-project", "file": "commands/add-project.md" },
+    { "name": "scan-projects", "file": "commands/scan-projects.md" },
+    { "name": "validate", "file": "commands/validate.md" }
+  ],
+  "skills": [
+    { "name": "add-project", "file": "skills/add-project/SKILL.md" },
+    { "name": "scan-projects", "file": "skills/scan-projects/SKILL.md" },
+    { "name": "status-update", "file": "skills/status-update/SKILL.md" },
+    { "name": "replan", "file": "skills/replan/SKILL.md" },
+    { "name": "weekly-brief", "file": "skills/weekly-brief/SKILL.md" },
+    { "name": "build-dashboard", "file": "skills/build-dashboard/SKILL.md" },
+    { "name": "validate", "file": "skills/validate/SKILL.md" }
+  ],
+  "subagents": [
+    { "name": "mymanager-planner", "file": "subagents/mymanager-planner/AGENT.md" }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roishik/mymanager"
+  },
+  "keywords": [
+    "project-management",
+    "personal-productivity",
+    "ai-agent",
+    "kpi-tracking",
+    "milestones",
+    "accountability",
+    "claude-code-plugin"
+  ]
+}

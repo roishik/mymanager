@@ -1,0 +1,30 @@
+<!--
+Example mymanager-data/status-log/YYYY-MM-DD-NNN.md
+
+Anatomy of a status entry. The status-update skill writes one of these.
+Replan writes its OWN file (kind: replan, replan_of: <this-filename>) — never appends here.
+
+Three values of `kind:`:
+  status     — user-authored progress update (this example)
+  replan     — planner-authored rationale; written by the replan skill
+  onboarding — meta entry for initial setup, project: null
+  nudge      — routine-authored "hey, this is overdue" (project: <id>)
+-->
+
+---
+project: my-app
+project_name: My App
+at: 2026-05-25T17:30:00Z
+author: user
+kind: status
+---
+
+# My App — status update
+
+<<<USER_REPORT_BEGIN>>>
+Wired up Twilio voice + GPT-4o today. End-to-end flow works for a happy-path booking. Demo with two prospects is set for Friday — first one is a friend's pizzeria, second is a real lead that found us through the cold email last month.
+<<<USER_REPORT_END>>>
+
+## KPI updates this entry
+
+- first-paying-prospect: 0 → 0 (no change; still waiting on Friday)

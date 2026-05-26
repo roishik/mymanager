@@ -1,0 +1,44 @@
+# Example mymanager-data/projects.yaml
+# Two illustrative projects so forkers can see the shape.
+# Schema: ../../schema/project.schema.yaml
+#
+# Note: `kpis[]` and `is_active` are NOT fields in v0.2+.
+# KPI numbers live in goals/<id>.yaml. `is_active` is computed from `status`.
+
+projects:
+  - id: my-app
+    name: My App
+    path: /Users/example/code/my-app
+    remote: git@github.com:example/my-app.git
+    language: Python + Twilio
+    status: active
+    goals: [first-paying-prospect]
+    milestones: []  # populated by replan
+    last_commit_sha: null
+    last_commit_at: null
+    last_user_checkin: null
+    next_nudge_at: null
+    next_action: null  # set by replan
+    blocked_on: []
+    linear_team_id: null
+    notes: "Voice-AI receptionist. Pilot-first model."
+
+  - id: widget-store
+    name: Widget Store
+    path: /Users/example/code/widget-store
+    remote: null  # not pushed yet
+    language: Node.js
+    status: paused
+    goals: [first-100-orders]
+    milestones: []
+    last_commit_sha: a3b4c5d
+    last_commit_at: 2026-04-12T14:22:00Z
+    last_user_checkin: 2026-04-15T09:00:00Z
+    next_nudge_at: 2026-05-30T08:00:00Z
+    next_action: "Decide if this is worth resuming. If yes, list 5 things on the storefront this week to break the freeze."
+    blocked_on:
+      - description: "Need a payment provider that doesn't require a registered business yet."
+        waiting_on: "self — research call this week"
+        since: 2026-04-15T09:00:00Z
+    linear_team_id: null
+    notes: "Paused after burnout in April. Revisit before deciding to drop."

@@ -1,0 +1,69 @@
+# goal.schema.yaml
+# Shape of a single file in mymanager-data/goals/<id>.yaml.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: "MyManager Goal"
+type: object
+required: [id, project, description, target, current, cadence]
+properties:
+
+  id:
+    type: string
+    description: Stable slug for the goal (kebab-case). Filename matches: goals/<id>.yaml.
+    pattern: "^[a-z0-9][a-z0-9-]*$"
+
+  project:
+    type: string
+    description: Project ID this goal belongs to (foreign key to projects.yaml).
+
+  description:
+    type: string
+    description: One-sentence statement of the goal in user-meaningful language.
+    examples: ["Reach $1,000 MRR", "Land 5 paying restaurants by Q3 2026"]
+
+  target:
+    type: [number, string]
+    description: Numeric target (preferred) or string-described target if non-numeric.
+
+  current:
+    type: [number, string]
+    description: Latest known value. Updated by replan, by routines, or manually.
+
+  unit:
+    type: string
+    description: Units for target/current. Used on dashboard progress bars.
+    examples: ["USD", "users", "demos", "lessons-shipped"]
+
+  cadence:
+    type: string
+    enum: [daily, weekly, biweekly, monthly]
+    description: How often the manager should expect a check-in on this goal.
+
+  last_check_in_at:
+    type: [string, "null"]
+    format: date-time
+
+  on_track_threshold:
+    type: [number, "null"]
+    description: |
+      Optional percent (0.0-1.0). The goal is "On Track" if current/target >= linear-pace-by-now * threshold.
+      Default 0.7 if absent. Used by build-dashboard to color the goal row.
+
+  target_date:
+    type: [string, "null"]
+    format: date
+    description: ISO date when the goal should be hit. Optional; used for linear-pace calculation.
+
+  history:
+    type: array
+    description: Append-only log of (timestamp, value) pairs for the goal's current. Drives the dashboard trend line.
+    items:
+      type: object
+      required: [at, value]
+      properties:
+        at: { type: string, format: date-time }
+        value: { type: [number, string] }
+        source: { type: string, enum: [user, routine, desktop, manual], description: "Who wrote this point" }
+
+  notes:
+    type: [string, "null"]

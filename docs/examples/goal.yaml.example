@@ -1,0 +1,18 @@
+# Example mymanager-data/goals/<id>.yaml
+# One goal per file. Schema: ../../schema/goal.schema.yaml
+
+id: first-paying-prospect
+project: my-app
+description: Land first paying prospect for My App
+target: 1
+current: 0
+unit: prospect
+cadence: weekly
+target_date: 2026-08-31
+on_track_threshold: 0.7
+last_check_in_at: 2026-05-25T08:00:00Z
+history:
+  - at: 2026-05-25T08:00:00Z
+    value: 0
+    source: user
+notes: "Two demos scheduled Friday."

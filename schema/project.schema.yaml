@@ -1,0 +1,118 @@
+# project.schema.yaml
+# Shape of a single project entry in mymanager-data/projects.yaml.
+# Not enforced at runtime in v1 — used as documentation and by skills.
+# `mymanager validate` will check data files against this schema.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: "MyManager Project"
+type: object
+required: [id, name, path, status]
+additionalProperties: false
+properties:
+
+  id:
+    type: string
+    description: >
+      Stable slug for this project (kebab-case). Used as filename for goals/<id>.yaml
+      and milestones/<id>.yaml. Never change after creation.
+    pattern: "^[a-z0-9][a-z0-9-]*$"
+    examples: ["my-app", "my-blog", "side-hustle"]
+
+  name:
+    type: string
+    description: Human-readable display name.
+    examples: ["My App", "My Blog", "Side Hustle"]
+
+  path:
+    type: string
+    description: Absolute filesystem path to the local checkout. Used by the desktop scheduled task for git introspection.
+    examples: ["/Users/example/code/my-app"]
+
+  remote:
+    type: [string, "null"]
+    description: Git remote URL. Used by the cloud Routine for GitHub/MCP queries. Nullable if not yet pushed.
+    examples: ["git@github.com:example/my-app.git", null]
+
+  language:
+    type: [string, "null"]
+    description: Primary language/framework, free text. Helps with time-estimation calibration.
+    examples: ["Python", "Next.js + TypeScript", "Swift"]
+
+  status:
+    type: string
+    enum: [active, paused, dormant, shipped, abandoned]
+    description: |
+      active    = currently being worked on
+      paused    = intentionally on hold, will resume
+      dormant   = not actively worked on, no resume date
+      shipped   = goals met, monitoring only
+      abandoned = explicitly stopped, no longer tracked actively
+
+      Note: "is_active" is no longer stored. Compute it as `status in {active, paused}`
+      wherever the dashboard or skills need it. Single source of truth.
+
+  goals:
+    type: array
+    description: List of goal IDs this project owns. Detail lives in mymanager-data/goals/<id>.yaml.
+    items:
+      type: string
+
+  milestones:
+    type: array
+    description: List of milestone IDs. Detail in mymanager-data/milestones/<id>.yaml.
+    items:
+      type: string
+
+  # NOTE: `kpis` was removed in v0.2. KPI numbers live exclusively in
+  # mymanager-data/goals/<id>.yaml (the `current`, `target`, `unit`, `history` fields).
+  # The `goals:` list above is the pointer; goal files are the source of truth.
+
+  linear_team_id:
+    type: [string, "null"]
+    description: Linear team ID — set this if the project's issues live in Linear and you want the cloud Routine to pull them via the Linear MCP.
+
+  last_commit_sha:
+    type: [string, "null"]
+    description: Most recent git commit SHA (short or long). Populated by daily scheduled task.
+
+  last_commit_at:
+    type: [string, "null"]
+    format: date-time
+    description: Timestamp of last commit (UTC ISO 8601).
+
+  last_user_checkin:
+    type: [string, "null"]
+    format: date-time
+    description: Last /status report from the user (UTC ISO 8601).
+
+  next_nudge_at:
+    type: [string, "null"]
+    format: date-time
+    description: When the manager should next surface this project to user attention. Recomputed by replan.
+
+  next_action:
+    type: [string, "null"]
+    description: One concrete next action written by the replan skill. Keep ≤ 200 chars; one sentence is the goal but multi-clause is acceptable when needed.
+    maxLength: 240
+
+  blocked_on:
+    type: array
+    description: |
+      First-class blockers. Each entry represents work that's stalled waiting on someone
+      or something external. The dashboard surfaces anything where `since` is more
+      than 3 days ago. Replan keeps this list current.
+    items:
+      type: object
+      required: [description, waiting_on, since]
+      additionalProperties: false
+      properties:
+        description: { type: string, description: "What's blocked, one short sentence." }
+        waiting_on: { type: string, description: "Person, team, decision, or external dep." }
+        since:
+          type: string
+          format: date-time
+          description: When the block started (UTC ISO 8601). The dashboard uses this for the 'waiting N days' counter.
+
+  notes:
+    type: [string, "null"]
+    description: Free-form notes the user can attach to the project.

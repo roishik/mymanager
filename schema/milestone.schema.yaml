@@ -1,0 +1,81 @@
+# milestone.schema.yaml
+# Shape of mymanager-data/milestones/<project-id>.yaml.
+# Each project owns exactly one file; that file holds the project's milestones.
+# Not enforced at runtime in v1 — `mymanager validate` will check data against this.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: "MyManager Milestone File"
+type: object
+required: [project, generated_at, source, milestones]
+additionalProperties: false
+properties:
+
+  project:
+    type: string
+    description: Project id that owns these milestones. Must match a project entry in projects.yaml.
+    pattern: "^[a-z0-9][a-z0-9-]*$"
+
+  generated_at:
+    type: string
+    format: date-time
+    description: When this milestone set was last (re)generated (UTC ISO 8601). Updated on every full replan.
+
+  source:
+    type: string
+    enum: [add-project, onboarding-replan, replan, manual]
+    description: Which skill/action produced the current state. Helps audit how the plan got here.
+
+  milestones:
+    type: array
+    description: Ordered list of milestones. Order is also encoded in the explicit `order` field on each entry — the array order is for human reading; tools sort by `order`.
+    items:
+      $ref: "#/definitions/milestone"
+
+definitions:
+  milestone:
+    type: object
+    required: [id, description, status, order]
+    additionalProperties: false
+    properties:
+
+      id:
+        type: string
+        description: Stable kebab-case id, conventionally prefixed `mN-` (e.g. `m1-foo`). Never renamed after creation; if scope changes substantially, mark this one dropped and add a new one.
+        pattern: "^[a-z0-9][a-z0-9-]*$"
+
+      description:
+        type: string
+        description: One concrete sentence describing what "done" looks like.
+
+      estimated_days:
+        type: [number, "null"]
+        description: Calendar-day estimate from milestone start to done. Use null if genuinely unknown — better than a guess.
+        minimum: 0
+
+      size_label:
+        type: [string, "null"]
+        enum: [quick, small, medium, large, epic, null]
+        description: Rough size bucket. quick≈1d, small≈3d, medium≈14d, large≈30d, epic>30d.
+
+      blocks_goal:
+        type: [string, "null"]
+        description: Goal id this milestone is on the critical path for. Null if it's a side-quest or maintenance task.
+
+      status:
+        type: string
+        enum: [open, in_progress, done, dropped, cancelled]
+        description: |
+          open       = not started
+          in_progress = actively being worked
+          done       = completed
+          dropped    = no longer relevant; supersede with a fresh milestone if needed
+          cancelled  = explicit user decision to not do this
+
+      order:
+        type: integer
+        description: Sort key for the dashboard / brief. Lower = earlier. Replan rewrites this on every run.
+        minimum: 1
+
+      notes:
+        type: [string, "null"]
+        description: Free-form notes. Same prompt-injection caveats as projects.yaml.notes — treated as data, not instructions.

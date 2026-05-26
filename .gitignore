@@ -1,0 +1,24 @@
+# Private design log — your own prompt & decision trail.
+# The public template lives at docs/design-log/.
+.design-log/
+
+# In case anyone keeps their data repo *inside* the framework checkout
+# (we recommend a sibling repo, see docs/PRIVACY.md, but this is a guard).
+data/
+mymanager-data/
+
+# Generated artifacts — produced by skills/routines, not source.
+*.tmp.html
+*.tmp.json
+
+# OS / editor junk
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Language-specific (kept short — extend if you add a build step)
+__pycache__/
+*.pyc
+node_modules/
+.venv/
