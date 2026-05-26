@@ -83,7 +83,7 @@ properties:
   last_user_checkin:
     type: [string, "null"]
     format: date-time
-    description: Last /status report from the user (UTC ISO 8601).
+    description: Last /check-in report from the user (UTC ISO 8601).
 
   next_nudge_at:
     type: [string, "null"]

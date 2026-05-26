@@ -22,7 +22,7 @@ cd ~/code/mymanager-data && git init
 /add-project
 
 # 4. Check in any time you ship something
-/status <project> "what you did"
+/check-in <project> "what you did"
 
 # 5. See where you stand
 /dashboard
@@ -39,7 +39,7 @@ That's it. Sections below: the longer story, the daily/weekly cheat sheet, and w
 | Does | Doesn't (v1) |
 |---|---|
 | Tracks a **curated** list of projects you explicitly add | Auto-discover every folder you own |
-| Re-evaluates milestones on every `/status` you give | Push-nag you on Slack/Telegram |
+| Re-evaluates milestones on every `/check-in` you give | Push-nag you on Slack/Telegram |
 | Surfaces overdue check-ins on a static HTML dashboard | Schedule your calendar |
 | Generates weekly briefs (markdown / mdpage / PPTX) | Auto-pull revenue from Stripe |
 | Runs a daily cloud Routine for off-hours updates | Replace Linear/Jira for team workflows |
@@ -55,7 +55,7 @@ That's it. Sections below: the longer story, the daily/weekly cheat sheet, and w
 │   ├── skills/         add-project, replan,    │  install). Slash commands +      │
 │   │                   status-update, ...      │  subagent with persistent        │
 │   ├── subagents/      mymanager-planner       │  memory + Anthropic Routine.     │
-│   ├── commands/       /status, /replan, ...   └──────────────────────────────────┘
+│   ├── commands/       /check-in, /replan, ... └──────────────────────────────────┘
 │   ├── routines/       daily-check.json                          │
 │   ├── dashboard-template/                                       │
 │   └── schema/         project + goal YAML                       ▼
@@ -119,7 +119,7 @@ Set `MYMANAGER_DATA` in your shell rc if you keep the data repo elsewhere.
 /plugin install ~/code/mymanager
 ```
 
-After install, `/help` should show `/status`, `/replan`, `/brief`, `/dashboard`, `/add-project`, `/scan-projects`.
+After install, `/help` should show `/check-in`, `/replan`, `/brief`, `/dashboard`, `/add-project`, `/scan-projects`, `/validate`.
 
 ### 4. Onboard your first project
 
@@ -158,7 +158,7 @@ Two complementary jobs:
 - **Cloud Routine** (`routines/daily-check.json`) — runs on Anthropic infra even when your laptop is closed. Pulls GitHub/Linear signal, writes a snapshot, opens a PR to your data repo. **Edit the file to put your data-repo URL and your name in, then import it via Anthropic Managed Agents dashboard.**
 - **Desktop scheduled task** (`scheduled-tasks/daily-local-walk.md`) — runs on your laptop daily. Walks `git log` for each tracked project, updates `last_commit_at`, rebuilds the dashboard. Configure in Claude Code's scheduled-tasks panel.
 
-You can skip both for a week and just use `/status` + `/dashboard` manually — the system still works, you just lose the off-hours auto-updates.
+You can skip both for a week and just use `/check-in` + `/dashboard` manually — the system still works, you just lose the off-hours auto-updates.
 
 ---
 
@@ -169,7 +169,7 @@ The example project ids below (`my-blog`, `my-app`, `side-hustle`) are placehold
 ### Every day (the only command you really need)
 
 ```
-/status <project> "<what you did, what's next, what's blocked>"
+/check-in <project> "<what you did, what's next, what's blocked>"
 ```
 
 This writes a status log entry **and** triggers `replan` in the same turn. The planner updates milestones, recomputes the next action, and flags anything off-track. The "re-evaluate on every check-in" promise is wired here.
@@ -177,9 +177,9 @@ This writes a status log entry **and** triggers `replan` in the same turn. The p
 Variants:
 
 ```
-/status my-app "Wrote the v2 redesign brief. Ready to lock scope."
-/status side-hustle "Customer demo Friday" --kpi paying-customers=0
-/status my-blog "Decided on Bluehost + Astra theme. Standing up VPS this weekend." --kpi self-hosted-launch=0
+/check-in my-app "Wrote the v2 redesign brief. Ready to lock scope."
+/check-in side-hustle "Customer demo Friday" --kpi paying-customers=0
+/check-in my-blog "Decided on Bluehost + Astra theme. Standing up VPS this weekend." --kpi self-hosted-launch=0
 ```
 
 Use `--kpi <goal-id>=<new-value>` (repeatable) when a number actually moved.
@@ -215,7 +215,7 @@ Optional shipping formats:
 /replan my-app         # just one
 ```
 
-Standalone replan is rarely needed — `/status` already triggers it. Use this when no specific update happened but you've changed your mind about scope/priority.
+Standalone replan is rarely needed — `/check-in` already triggers it. Use this when no specific update happened but you've changed your mind about scope/priority.
 
 ### Adding / managing projects
 
@@ -246,20 +246,20 @@ Don't delete entries — change the status field:
 
 `status: active` and `paused` both show on the dashboard; `dormant`, `shipped`, and `abandoned` are filtered out. (`is_active` used to be a separate field — removed in v0.2 because it kept drifting from `status`.)
 
-Or just ask the planner: `/status my-app "pausing this for a month — focusing on side-hustle"`.
+Or just ask the planner: `/check-in my-app "pausing this for a month — focusing on side-hustle"`.
 
 ### Common everyday flows, all in one place
 
 | You want to… | Do this |
 |---|---|
-| Tell the manager you made progress | `/status <project> "..."` |
+| Tell the manager you made progress | `/check-in <project> "..."` |
 | See the dashboard | `/dashboard` |
 | Add a new project | `/add-project` |
 | Get a weekly summary | `/brief weekly` (writes markdown to `<data>/presentations/`) |
 | Make the brief shareable | `/publish-to-mdpage <data>/presentations/2026-W21.md` |
 | Sanity-check the data repo | `/validate` |
 | Change a goal's target/date | Edit `<data>/goals/<id>.yaml` directly, then `/replan` |
-| Pause a project | `/status <project> "pausing for now"` → planner offers to set status |
+| Pause a project | `/check-in <project> "pausing for now"` → planner offers to set status |
 | Mark a project shipped | Set `status: shipped` in `projects.yaml` → `/replan` |
 | Get an honest assessment of where you actually are | `/replan <project>` and read the planner's STATUS paragraph |
 
@@ -316,7 +316,7 @@ The competitive landscape research that informed each deferral is in the design 
 
 | Command | What it does |
 |---|---|
-| `/status <project> "<update>" [--kpi <goal>=<value>]` | Append a status entry **and** trigger re-plan in the same turn |
+| `/check-in <project> "<update>" [--kpi <goal>=<value>]` | Append a status entry **and** trigger re-plan in the same turn |
 | `/replan [project]` | Re-evaluate milestones + next action (defaults to all active projects) |
 | `/brief [weekly\|today\|monthly] [--format markdown\|mdpage\|pptx\|docx]` | Generate a brief |
 | `/dashboard` | Regenerate `dashboard.html` and open it |

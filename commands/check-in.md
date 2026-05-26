@@ -1,5 +1,5 @@
 ---
-description: Report a status update on a tracked project. Triggers re-plan automatically. Usage: /status <project> "<update>" [--kpi <goal>=<value>] ...
+description: Check in on a tracked project — report what's happening and trigger a replan. Usage: /check-in <project> "<update>" [--kpi <goal>=<value>] ...
 argument-hint: <project-id-or-name> "<your update>" [--kpi <goal>=<value>]
 allowed-tools: Read, Edit, Write, Bash, Skill, AskUserQuestion, Task
 ---

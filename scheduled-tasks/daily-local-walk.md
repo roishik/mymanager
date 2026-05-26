@@ -33,7 +33,7 @@ Runs once a day on the user's laptop (Claude Code desktop scheduled task). Compl
 6. Invoke the `mymanager:build-dashboard` skill to regenerate `dashboard.html`.
 7. If any project has `last_commit_at > previous_snapshot.last_commit_at` AND `last_user_checkin < last_commit_at`, append a gentle nudge to today's status-log:
    ```
-   [LOCAL-WALK NUDGE] <project_name>: code activity since your last check-in (<N> commits in 24h). Want to log a status update? Run /status <project_id> "..."
+   [LOCAL-WALK NUDGE] <project_name>: code activity since your last check-in (<N> commits in 24h). Want to log a status update? Run /check-in <project_id> "..."
    ```
 8. Print a one-line summary to stdout: `mymanager local walk: N projects, M committed in 24h, K need check-in`.
 

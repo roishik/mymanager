@@ -74,7 +74,7 @@ See [`.gitignore`](../.gitignore).
 
 The data repo and the design log are single points of failure:
 
-- **`mymanager-data/`** — push to your private remote regularly. A `git push` after every `/status` is cheap and gets you off-disk durability. The pre-push hook keeps you honest about the remote being private.
+- **`mymanager-data/`** — push to your private remote regularly. A `git push` after every `/check-in` is cheap and gets you off-disk durability. The pre-push hook keeps you honest about the remote being private.
 - **`.design-log/` (in the framework checkout)** — this is gitignored, so it never reaches your remotes. Put the framework checkout on Time Machine / iCloud Drive / a backup tool, or maintain a private bare-repo mirror of it (`git remote add design-backup git@private:you/mymanager-design.git` in a *separate* clone, never the public one).
 - **At-rest encryption** — if your private remote is a third party (GitHub, GitLab) and the data is sensitive, consider `git-crypt` for selective encryption (KPIs, revenue figures) or `age` for whole-tree encryption before push.
 
